@@ -1,25 +1,63 @@
-import CopyPixButton from "./copy-pix-button";
+import ConfettiCelebration from "./confetti-celebration";
 
-const PIX_KEY = "338.571.168-11";
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+const TABNEWS_API_URL =
+  "https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1&strategy=new";
+
+async function getPublishedContentsCount() {
+  try {
+    const response = await fetch(TABNEWS_API_URL, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const totalRows = Number(response.headers.get("x-pagination-total-rows"));
+    return Number.isFinite(totalRows) ? totalRows : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function HomePage() {
+  const totalContents = await getPublishedContentsCount();
+  const formattedTotal =
+    totalContents !== null
+      ? new Intl.NumberFormat("pt-BR").format(totalContents)
+      : null;
+
   return (
-    <main>
-      <span className="badge">Contribuição via PIX</span>
-      <h1>Apoie este trabalho</h1>
-      <p>
-        Se este conteúdo ou projeto ajudou você de alguma forma, considere fazer
-        uma contribuição de qualquer valor via PIX. Muito obrigado pelo apoio!
-      </p>
+    <>
+      <ConfettiCelebration />
+      <main>
+        <span className="badge">Em Construção</span>
+        <h1>TabNews</h1>
+        <p>
+          Estamos neste exato momento reconstruindo o Tabnews, um lugar na
+          internet para quem trabalha com tecnologia e precisa resumir conteúdos
+          com valor concreto
+        </p>
 
-      <div className="pix-box">
-        <span className="pix-label">Chave PIX (CPF)</span>
-        <div className="pix-key">{PIX_KEY}</div>
-      </div>
+        <section className="stats-box" aria-label="Estatísticas do TabNews">
+          <span className="stats-label">Conteúdos publicados no TabNews</span>
+          <strong className="stats-value">
+            {formattedTotal ?? "Indisponível no momento"}
+          </strong>
+        </section>
 
-      <CopyPixButton pixKey={PIX_KEY} />
-
-      <footer>Qualquer valor faz diferença. Obrigado!</footer>
-    </main>
+        <a
+          className="cta"
+          href="https://www.tabnews.com.br"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Acessar o site oficial do TabNews
+        </a>
+      </main>
+    </>
   );
 }
